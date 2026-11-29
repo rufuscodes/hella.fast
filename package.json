@@ -1,0 +1,40 @@
+{
+  "name": "hella.fast",
+  "version": "1.0.0",
+  "description": "hella.fast — Decades-proof, zero-dependency multiplayer typing & speed texting arena by rufus.codes",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rufuscodes/hella.fast.git"
+  },
+  "homepage": "https://github.com/rufuscodes/hella.fast#readme",
+  "bugs": {
+    "url": "https://github.com/rufuscodes/hella.fast/issues"
+  },
+  "keywords": [
+    "typing-game",
+    "speed-texting",
+    "multiplayer",
+    "websocket",
+    "zero-dependencies",
+    "vanilla-js",
+    "nodejs",
+    "sqlite"
+  ],
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node --no-warnings src/server/index.mjs",
+    "dev": "node --no-warnings --watch src/server/index.mjs",
+    "test": "node --no-warnings --test tests/*.test.mjs",
+    "admin:promote": "node --no-warnings scripts/make-admin.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "author": "rufus.codes",
+  "contributors": [
+    "Neon (Pair Coder)"
+  ],
+  "license": "MIT"
+}

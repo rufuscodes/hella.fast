@@ -1,0 +1,32 @@
+services:
+  hella-fast:
+    build: .
+    container_name: hella-fast
+    restart: unless-stopped
+    ports:
+      - "4150:4150"
+    environment:
+      - NODE_ENV=production
+      - PORT=4150
+      - UPLOADS_DIR=/app/data/uploads
+      # Enable HTTPS Secure cookies + reverse-proxy IP extraction in production (override to 0 for local HTTP dev)
+      - SECURE_COOKIES=${SECURE_COOKIES:-1}
+      - TRUST_PROXY=${TRUST_PROXY:-1}
+      # Optional Admin & Google OAuth 2.0 (PKCE S256)
+      - ADMIN_USERNAMES=${ADMIN_USERNAMES:-}
+      - ADMIN_EMAILS=${ADMIN_EMAILS:-}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-}
+    volumes:
+      - hella_fast_data:/app/data
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    mem_limit: 512m
+
+volumes:
+  hella_fast_data:

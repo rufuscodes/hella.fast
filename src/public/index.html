@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#FF9F19">
+  <meta name="description" content="hella.fast — The modern Mavis Beacon multiplayer typing & speed texting arena. Bay Area music, hip-hop, jazz & science culture by rufus.codes.">
+  <title>Hella.fast — Bay Area Multiplayer Typing &amp; Texting Arena</title>
+  <link rel="icon" type="image/jpeg" href="/assets/logo-hella-fast.jpg">
+  <link rel="apple-touch-icon" href="/assets/logo-hella-fast.jpg">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="bay-backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-logo" aria-label="Hella.fast">
+        <img src="/assets/logo-hella-fast.jpg" class="brand-emblem" width="38" height="38" alt="Hella.fast Golden Gate emblem">
+        <div class="brand-wordmark">
+          <span class="brand-name">Hella<span class="brand-dot">.</span>fast</span>
+          <div class="brand-sub">SF / OAKLAND ARENA • RUFUS.CODES</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="main-nav" role="tablist" aria-label="Game Modes">
+      <button class="nav-btn active" data-view="race" role="tab" aria-selected="true">
+        <span class="nav-tag">LIVE</span> Multiplayer
+      </button>
+      <button class="nav-btn" data-view="texting" role="tab" aria-selected="false">
+        <span class="nav-tag">MOBILE</span> Speed Text
+      </button>
+      <button class="nav-btn" data-view="academy" role="tab" aria-selected="false">
+        <span class="nav-tag">MAVIS</span> Academy
+      </button>
+      <button class="nav-btn" data-view="arcade" role="tab" aria-selected="false">
+        <span class="nav-tag">90S</span> Arcade &amp; Daily
+      </button>
+      <button class="nav-btn" data-view="ranks" role="tab" aria-selected="false">
+        <span class="nav-tag">ELO</span> Profile &amp; Ranks
+      </button>
+      <button class="nav-btn hidden" id="nav-admin-btn" data-view="admin" role="tab" aria-selected="false">
+        <span class="nav-tag">ADMIN</span> Control
+      </button>
+    </nav>
+
+    <div class="header-controls">
+      <label class="sound-picker" title="Procedural Web Audio Sound Kit">
+        <span class="sound-label">SFX</span>
+        <select id="sound-kit-select" aria-label="Sound kit">
+          <option value="mpc808">MPC 808</option>
+          <option value="rhodes">Jazz Rhodes</option>
+          <option value="thock">Mech Thock</option>
+          <option value="mute">Mute</option>
+        </select>
+      </label>
+
+      <button class="btn btn-ghost btn-xs" id="btn-toggle-haptics" title="Toggle subtle haptic vibrations" aria-pressed="true">
+        VIBE ON
+      </button>
+
+      <button class="btn btn-ghost btn-xs" id="btn-toggle-kbd" title="Show or minimize mini keyboard mock" aria-pressed="true">
+        KEYS ON
+      </button>
+
+      <div class="device-pill" id="device-pill" title="Detected input class for fair leaderboards">
+        DESKTOP
+      </div>
+
+      <div class="account-box" id="account-box">
+        <button class="btn btn-ghost btn-sm" id="btn-open-auth">Guest • Sign In</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- LIVE ADMIN ANNOUNCEMENT & BANNER SLOT -->
+    <section class="announcement-bar hidden" id="announcement-bar" aria-live="polite">
+      <img class="announcement-img hidden" id="announcement-img" alt="Event banner">
+      <span class="announcement-text" id="announcement-text"></span>
+    </section>
+
+    <!-- TELEMETRY STRIP -->
+    <section class="telemetry-bar" aria-label="Live Speedometer and Stats">
+      <div class="speedo-wrap">
+        <canvas id="speedo-canvas" width="160" height="96" aria-label="Live WPM Speedometer"></canvas>
+        <div class="speedo-readout">
+          <div class="speedo-val" id="hud-wpm">0</div>
+          <div class="speedo-unit">WPM</div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="hud-card">
+          <div class="hud-label">ACCURACY</div>
+          <div class="hud-value cyan" id="hud-acc">100%</div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-label">COMBO</div>
+          <div class="hud-value gold" id="hud-combo">0x</div>
+        </div>
+        <div class="hud-card hud-points-card">
+          <div class="hud-label">POINTS</div>
+          <div class="hud-value pts" id="hud-points">0</div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-label">HANDLE • <span id="hud-online">1 ONLINE</span></div>
+          <div class="handle-inline">
+            <input type="text" id="guest-handle-input" maxlength="20" aria-label="Player handle" placeholder="BaySprinter">
+            <span class="elo-chip" id="hud-elo">1000 ELO</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: MULTIPLAYER RACES & BATTLE ROYALE -->
+    <section class="view active" id="view-race" role="tabpanel">
+      <div class="panel lobby-controls" id="lobby-controls">
+        <div class="lobby-top-row">
+          <h2>Bay Area Multiplayer</h2>
+          <div class="category-pills" id="race-category-pills"></div>
+        </div>
+
+        <div class="lobby-actions">
+          <button class="btn btn-primary btn-sm" id="btn-quick-race">⚡ Quick Race</button>
+          <button class="btn btn-gold btn-sm" id="btn-quick-royale">👑 Royale</button>
+          <button class="btn btn-secondary btn-sm" id="btn-create-private">🔒 Private</button>
+          <form class="join-form" id="join-room-form">
+            <input type="text" id="join-code-input" maxlength="8" placeholder="CODE" aria-label="Private room code">
+            <button type="submit" class="btn btn-ghost btn-sm">Join</button>
+          </form>
+        </div>
+
+        <div class="open-rooms-bar hidden" id="open-rooms-bar"></div>
+      </div>
+
+      <!-- Active Room Stage -->
+      <div class="panel race-stage hidden" id="race-stage">
+        <div class="stage-top">
+          <div class="room-meta">
+            <span class="badge badge-orange" id="room-mode-badge">RACE</span>
+            <span class="room-code-display">ROOM <strong id="room-code-label">------</strong></span>
+            <button class="btn btn-ghost btn-xs" id="btn-copy-code">Copy Code</button>
+            <span class="badge badge-cyan" id="room-round-badge">ROUND 1</span>
+            <span class="muted" id="room-status-text">Waiting in lobby...</span>
+          </div>
+          <div class="stage-btns">
+            <button class="btn btn-ghost btn-sm" id="btn-add-bot">+ Bay Pace Bot</button>
+            <button class="btn btn-primary btn-sm" id="btn-start-race">Start Race</button>
+            <button class="btn btn-danger btn-sm" id="btn-leave-room">Leave</button>
+          </div>
+        </div>
+
+        <div class="countdown-banner hidden" id="countdown-banner"></div>
+
+        <div class="track-lanes" id="track-lanes"></div>
+
+        <div class="typing-deck" id="race-typing-deck">
+          <div class="deck-meta">
+            <span class="deck-title" id="race-prompt-title">Ready on the Bay Bridge...</span>
+            <span class="deck-bpm" id="race-prompt-bpm">96 BPM</span>
+          </div>
+          <div class="prompt-display" id="race-prompt-display" tabindex="0"></div>
+          <input
+            type="text"
+            class="typing-capture"
+            id="race-input"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            inputmode="text"
+            data-gramm="false"
+            data-enable-grammarly="false"
+            placeholder="Wait for green light, then type hella fast..."
+            aria-label="Race typing input"
+          >
+        </div>
+
+        <div class="podium-box hidden" id="race-podium"></div>
+      </div>
+
+      <!-- Instant Solo Warmup right below lobby when not in room -->
+      <div class="panel solo-panel" id="solo-warmup-panel">
+        <div class="solo-top-row">
+          <h3>⚡ Solo Warmup</h3>
+          <button class="btn btn-ghost btn-xs" id="btn-solo-new">↻ New Track</button>
+        </div>
+        <div class="typing-deck">
+          <div class="deck-meta">
+            <span class="deck-title" id="solo-prompt-title">Loading track...</span>
+            <span class="deck-bpm" id="solo-prompt-bpm">96 BPM</span>
+          </div>
+          <div class="prompt-display" id="solo-prompt-display" tabindex="0"></div>
+          <input
+            type="text"
+            class="typing-capture"
+            id="solo-input"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            inputmode="text"
+            data-gramm="false"
+            data-enable-grammarly="false"
+            placeholder="Start typing here to launch timer..."
+            aria-label="Solo warmup typing input"
+          >
+          <div class="result-strip hidden" id="solo-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MOBILE SPEED TEXTING MODE -->
+    <section class="view" id="view-texting" role="tabpanel">
+      <div class="panel texting-layout">
+        <div class="panel-header">
+          <div>
+            <h2>Speed Texting Arena <span class="badge badge-mint">THUMBS MODE</span></h2>
+            <p class="muted">Autocorrect disabled. Reply to Bay Area chat bursts before the beat timer drains. Separate Mobile &amp; Desktop leaderboards.</p>
+          </div>
+          <div class="stage-btns">
+            <select id="texting-thread-select" aria-label="Select texting sprint"></select>
+            <button class="btn btn-primary btn-sm" id="btn-texting-start">Start Sprint</button>
+          </div>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-header">
+            <div class="phone-contact">
+              <span class="status-dot"></span>
+              <strong id="texting-sender">DJ Kiko (510)</strong>
+            </div>
+            <div class="phone-timer" id="texting-timer">READY</div>
+          </div>
+
+          <div class="chat-feed" id="texting-chat-feed"></div>
+
+          <div class="target-reply-box">
+            <div class="target-reply-label">TYPE THIS REPLY EXACTLY:</div>
+            <div class="prompt-display compact" id="texting-prompt-display"></div>
+          </div>
+
+          <div class="phone-input-bar">
+            <input
+              type="text"
+              class="typing-capture"
+              id="texting-input"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              inputmode="text"
+              data-gramm="false"
+              data-enable-grammarly="false"
+              enterkeyhint="send"
+              placeholder="Tap Start Sprint and fire back..."
+              aria-label="Speed texting input"
+            >
+          </div>
+        </div>
+
+        <div class="result-strip hidden" id="texting-result"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MODERN MAVIS BEACON ACADEMY -->
+    <section class="view" id="view-academy" role="tabpanel">
+      <div class="academy-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Modern Mavis Beacon Academy</h2>
+              <p class="muted">Structured skill drills, real-time finger-zone coaching, and adaptive weak-key training.</p>
+            </div>
+            <div class="stage-btns">
+              <button class="btn btn-ghost btn-sm" id="btn-toggle-heatmap">📊 Show Heatmap</button>
+              <button class="btn btn-gold btn-sm" id="btn-adaptive-drill">🎯 Adaptive Weak-Key Drill</button>
+            </div>
+          </div>
+
+          <div class="lesson-cards" id="academy-lesson-cards"></div>
+
+          <div class="typing-deck">
+            <div class="deck-meta">
+              <span class="deck-title" id="academy-title">01. Home Row Pocket</span>
+              <span class="deck-bpm" id="academy-focus">Focus: a s d f j k l ;</span>
+            </div>
+            <div class="prompt-display" id="academy-prompt-display" tabindex="0"></div>
+            <input
+              type="text"
+              class="typing-capture"
+              id="academy-input"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              inputmode="text"
+              data-gramm="false"
+              data-enable-grammarly="false"
+              placeholder="Type the drill cleanly — focus on rhythm & accuracy..."
+              aria-label="Academy drill input"
+            >
+            <div class="result-strip hidden" id="academy-result"></div>
+          </div>
+        </div>
+
+        <div class="panel heatmap-panel hidden" id="heatmap-panel">
+          <div class="panel-header">
+            <div>
+              <h3>Interactive Finger-Zone &amp; Accuracy Heatmap</h3>
+              <p class="muted">Highlights your next target key in real time and colors keys from green (sharp) to red (needs drills).</p>
+            </div>
+            <div class="legend-row">
+              <span class="legend-chip good">95%+ Sharp</span>
+              <span class="legend-chip warn">80-94% Warm</span>
+              <span class="legend-chip bad">&lt;80% Drill Me</span>
+            </div>
+          </div>
+          <div class="keyboard-map" id="keyboard-heatmap"></div>
+          <div class="weak-keys-summary" id="weak-keys-summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: ARCADE & DAILY CHALLENGE -->
+    <section class="view" id="view-arcade" role="tabpanel">
+      <div class="arcade-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Daily Bay Challenge <span class="badge badge-orange" id="daily-date-badge">TODAY</span></h2>
+              <p class="muted">One deterministic global track every 24h UTC. Everyone types the exact same Bay Area, Jazz, Hip-Hop, or Science passage.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-daily-reset">↻ Retry Daily</button>
+          </div>
+
+          <div class="typing-deck">
+            <div class="deck-meta">
+              <span class="deck-title" id="daily-title">Loading Daily Challenge...</span>
+              <span class="deck-bpm" id="daily-bpm">100 BPM</span>
+            </div>
+            <div class="prompt-display" id="daily-prompt-display" tabindex="0"></div>
+            <input
+              type="text"
+              class="typing-capture"
+              id="daily-input"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              inputmode="text"
+              data-gramm="false"
+              data-enable-grammarly="false"
+              placeholder="Type today's official Bay Challenge..."
+              aria-label="Daily challenge input"
+            >
+            <div class="result-strip hidden" id="daily-result"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Endless Combo Flow <span class="badge badge-violet">ARCADE</span></h2>
+              <p class="muted">Chain back-to-back tracks to push your multiplier into 5x HYPHY OVERDRIVE. One typo resets the multiplier!</p>
+            </div>
+            <div class="combo-meter" id="endless-multiplier">1x FLOW</div>
+          </div>
+
+          <div class="endless-scoreboard">
+            <div><span class="muted">SCORE</span> <strong id="endless-score">0</strong></div>
+            <div><span class="muted">STREAK</span> <strong id="endless-streak">0</strong></div>
+            <div><span class="muted">TRACKS CLEARED</span> <strong id="endless-cleared">0</strong></div>
+            <button class="btn btn-ghost btn-xs" id="btn-endless-reset">Reset Run</button>
+          </div>
+
+          <div class="typing-deck">
+            <div class="deck-meta">
+              <span class="deck-title" id="endless-title">Endless Track</span>
+              <span class="deck-bpm" id="endless-bpm">104 BPM</span>
+            </div>
+            <div class="prompt-display" id="endless-prompt-display" tabindex="0"></div>
+            <input
+              type="text"
+              class="typing-capture"
+              id="endless-input"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              inputmode="text"
+              data-gramm="false"
+              data-enable-grammarly="false"
+              placeholder="Keep the combo alive without missing a beat..."
+              aria-label="Endless combo input"
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: COMPREHENSIVE USER PROFILE & GLOBAL LEADERBOARDS -->
+    <section class="view" id="view-ranks" role="tabpanel">
+      <div class="panel" id="profile-studio-panel">
+        <div id="profile-hero-container"></div>
+        <div id="profile-editor-container" class="hidden"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>🏆 Verified Global Leaderboards</h2>
+            <p class="muted">Tap any ★ registered player to view their public profile card, avatar &amp; achievements.</p>
+          </div>
+          <div class="board-tabs" id="board-tabs">
+            <button class="btn btn-primary btn-sm" data-board="desktop">🖥️ Desktop</button>
+            <button class="btn btn-ghost btn-sm" data-board="mobile">📱 Mobile Text</button>
+            <button class="btn btn-ghost btn-sm" data-board="daily">📅 Daily Bay</button>
+            <button class="btn btn-ghost btn-sm" data-board="elo">👑 ELO Ranked</button>
+            <button class="btn btn-ghost btn-sm" data-board="points">💎 All-Time Points</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="rank-table" id="leaderboard-table">
+            <thead>
+              <tr id="leaderboard-head"></tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" id="profile-history-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Your Recent Verified Runs</h3>
+            <p class="muted" id="profile-summary-text">Sign in or create an account to save ELO, custom avatar, match history, and lifetime key heatmaps.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="rank-table">
+            <thead>
+              <tr>
+                <th>Mode</th>
+                <th>Device</th>
+                <th>WPM</th>
+                <th>Accuracy</th>
+                <th>Points</th>
+                <th>Max Combo</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: ADMIN COMMAND CENTER (visible only to admin role) -->
+    <section class="view" id="view-admin" role="tabpanel">
+      <div class="panel admin-shell">
+        <div class="panel-header">
+          <div>
+            <h2>🛡️ Admin Command Center</h2>
+            <p class="muted">Live site controls, anti-cheat tuning, safe verified uploads, custom Bay Area packs &amp; Google OAuth.</p>
+          </div>
+          <div class="stage-btns">
+            <button class="btn btn-ghost btn-sm" id="btn-admin-refresh">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div class="admin-kpi-grid" id="admin-kpi-grid"></div>
+
+        <div class="admin-subtabs" id="admin-subtabs">
+          <button class="btn btn-primary btn-sm" data-atab="settings">⚙️ Settings &amp; Google Auth</button>
+          <button class="btn btn-ghost btn-sm" data-atab="uploads">🖼️ Safe Uploads</button>
+          <button class="btn btn-ghost btn-sm" data-atab="prompts">📝 Custom Prompts</button>
+          <button class="btn btn-ghost btn-sm" data-atab="moderation">👥 Users &amp; Audit</button>
+        </div>
+
+        <div class="admin-pane" id="admin-pane-settings"></div>
+        <div class="admin-pane hidden" id="admin-pane-uploads"></div>
+        <div class="admin-pane hidden" id="admin-pane-prompts"></div>
+        <div class="admin-pane hidden" id="admin-pane-moderation"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span><strong>hella.fast</strong> • <strong>rufus.codes</strong> Typing Tutor • In the spirit of SF / Oakland</span>
+    <span>Zero-Dependency Web Platform • Hardened CSP &amp; Server-Verified Anti-Cheat</span>
+  </footer>
+
+  <!-- ACCOUNT MODAL -->
+  <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="auth-modal-title">Save Your Rank on hella.fast</h3>
+        <button class="btn btn-ghost btn-xs" id="btn-close-auth" aria-label="Close modal">✕</button>
+      </div>
+      <p class="muted">Sign in with Google or create a zero-tracking handle &amp; strong password (10+ chars, scrypt hashed).</p>
+
+      <div class="google-auth-wrap hidden" id="google-auth-wrap">
+        <a class="btn btn-google" id="btn-google-signin" href="/api/auth/google/start">
+          <span class="google-g">G</span> Continue with Google
+        </a>
+        <div class="auth-divider"><span>or handle &amp; password</span></div>
+      </div>
+
+      <div class="auth-mode-switch">
+        <button class="btn btn-primary btn-sm" id="tab-auth-login">Sign In</button>
+        <button class="btn btn-ghost btn-sm" id="tab-auth-register">Create Account</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <label>
+          <span>Handle (3-20 chars: letters, numbers, _)</span>
+          <input type="text" id="auth-username" required minlength="3" maxlength="20" autocomplete="username">
+        </label>
+        <label>
+          <span>Password (min 10 characters)</span>
+          <input type="password" id="auth-password" required minlength="10" maxlength="128" autocomplete="current-password">
+        </label>
+        <div class="form-error hidden" id="auth-error"></div>
+        <button type="submit" class="btn btn-primary" id="btn-auth-submit">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PUBLIC PLAYER PROFILE MODAL -->
+  <div class="modal-backdrop hidden" id="player-profile-modal" role="dialog" aria-modal="true" aria-label="Player profile">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-head">
+        <h3 id="pub-profile-title">Player Profile</h3>
+        <button class="btn btn-ghost btn-xs" id="btn-close-pub-profile" aria-label="Close player profile">✕</button>
+      </div>
+      <div id="pub-profile-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.mjs"></script>
+</body>
+</html>

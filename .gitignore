@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Builds
+dist/
+build/
+.next/
+out/
+.turbo/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs & OS & Runtime Data
+*.log
+.DS_Store
+Thumbs.db
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# IDE
+.vscode/
+.idea/

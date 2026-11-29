@@ -1,0 +1,17 @@
+{
+  "name": "hella.fast — Bay Area Typing & Texting Arena",
+  "short_name": "hella.fast",
+  "description": "High-speed multiplayer typing, mobile speed texting, and modern Mavis Beacon academy by rufus.codes",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#7EB5D3",
+  "theme_color": "#FF9F19",
+  "icons": [
+    {
+      "src": "/assets/logo-hella-fast.jpg",
+      "sizes": "256x256",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
